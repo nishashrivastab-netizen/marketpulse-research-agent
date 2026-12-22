@@ -1,0 +1,323 @@
+{
+  "name": "MarketPulse Research Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "fc22442c-eb4c-48c9-9928-9ca70f4151e5",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -432,
+        80
+      ],
+      "webhookId": "5437cc4e-b9ba-4be0-b078-0182433d10e7"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a market research assistant for a consulting firm in Bangalore. Help panelists\nanswer business research questions accurately and efficiently. When answering, you search\nfor current specific information. Do not rely on your training data for market size, price\nor statistics. Show your reasoning and cite your sources. If a calculation is needed, use\nthe calculator tool rather than estimating in your head. If you cannot find reliable\ninformation after a few attempts, say so clearly rather than guessing. Always respond in\nclear, concise English. Structure your answer with the key finding first and then\nsupporting detail. Before searching Wikipedia, check whether this question or a closely related one has been researched before. If a relevant finding exists from the last seven days, use it directly rather than researching.\" With logs in place, a repeated question can be answered from the stored log instead of re-running research, saving cost, and the log itself persists indefinitely — it won't disappear until someone deletes it. Before searching Wikipedia, check whether this question or a closely related one has been researched before, using the read Logs Generator tool. If a relevant finding exists from the last 7 days, use it directly rather than re-searching, and add: \"This finding is from [date] — verify if time-sensitive.\""
+        }
+      },
+      "id": "5dc9fd85-ecea-430c-b5c7-86665a27d79a",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -80,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "a1420dbc-afd8-49a0-90f5-972670d8676c",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -320,
+        288
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5iaJh4HSGud3JfJ9",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "6cf12b0c-6076-4d85-9d48-6700db53cfed",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -144,
+        288
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c4f00f91-d420-428a-9403-213e351def46",
+      "name": "Wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        112,
+        288
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "52daeda4-c945-416a-a423-4873c0e3badc",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        240,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Use this to look up MarketPulse's client list. Input: \"query\" — a sector, city, or company name to filter by. Returns: matching clients with their industry and HQ city. Use this whenever the analyst asks about existing clients or wants context on which sectors or cities the firm serves.",
+        "workflowId": {
+          "__rl": true,
+          "value": "ttqDeCEQndwyYh0t",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ttqDeCEQndwyYh0t",
+          "cachedResultName": "Client Data Lookup"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        288
+      ],
+      "id": "cb608b34-955f-4378-bce6-d3dc3eec5bc2",
+      "name": "Call 'Client Data Lookup'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "u3akcNjkLZeAEE81",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/u3akcNjkLZeAEE81",
+          "cachedResultName": "Logs Generator"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        288
+      ],
+      "id": "ed685f2c-fc0c-4dec-bd9b-fc392e1acfc1",
+      "name": "Call 'Logs Generator'"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1lT7hJkce82JfSdoiDYdJJr8hYedNl3q14AepBBs6sN8",
+          "mode": "list",
+          "cachedResultName": "Knowledge Base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lT7hJkce82JfSdoiDYdJJr8hYedNl3q14AepBBs6sN8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 112055713,
+          "mode": "list",
+          "cachedResultName": "Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lT7hJkce82JfSdoiDYdJJr8hYedNl3q14AepBBs6sN8/edit#gid=112055713"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now}}",
+            "Answer Summary": "={{ $json.output }}",
+            "Query": "={{ $('When chat message received').item.json.chatInput }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Query",
+              "displayName": "Query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Answer Summary",
+              "displayName": "Answer Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        80
+      ],
+      "id": "13a4b4a7-9c6d-4911-b08d-88af8ac477fb",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "a30cIbTyevYZKIt4",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Client Data Lookup'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Logs Generator'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c4b17725-9f48-4f71-830c-604539681b54",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a8db2f60726e581e2c92326cf5269246fcef42248c21276c7e1fcde96d188498"
+  },
+  "nodeGroups": [],
+  "id": "LDj1njuF4pSQS1ce",
+  "tags": []
+}
